@@ -1,0 +1,29 @@
+{
+  "name": "kanban-board",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && vitest run tests/unit",
+    "test:e2e": "npm run build && playwright test",
+    "check:deployment": "node scripts/check-deployment.ts",
+    "check:commits": "node scripts/check-commits.ts",
+    "verify": "npm run typecheck && npm test && npm run test:e2e && npm run check:commits"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

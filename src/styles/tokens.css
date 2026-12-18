@@ -1,0 +1,111 @@
+/*
+ * Design tokens copied (not loaded) from money-tracker/src/styles/tokens.css at commit a616b12,
+ * which took them from the travel app: palette, system font, radius, blue-tinted shadows, motion,
+ * light and dark. Nothing is fetched. The board adds only --drop-line and --drop-zone.
+ */
+:root {
+  color-scheme: light dark;
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --bg: #f4f8fc;
+  --surface: #ffffff;
+  --border: #d6e2ef;
+  --text: #101c2b;
+  --muted: #53657a;
+  --accent: #1a4f8a;
+  --accent-soft: #e3edf9;
+  --focus: #1f6feb;
+  --surface-2: #edf3fa;
+  --accent-text: #ffffff;
+  --ok: #16795e;
+  --warn: #9a5800;
+  --danger: #b3261e;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgb(16 40 72 / 0.05), 0 1px 1px rgb(16 40 72 / 0.04);
+  --shadow-md: 0 4px 12px rgb(16 40 72 / 0.07), 0 2px 4px rgb(16 40 72 / 0.05);
+  --shadow-lg: 0 12px 28px rgb(16 40 72 / 0.1), 0 4px 10px rgb(16 40 72 / 0.06);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 0.16s;
+  --dur: 0.24s;
+  --gap: 16px;
+  --tap: 44px;
+
+  --drop-line: var(--accent);
+  --drop-zone: var(--accent-soft);
+
+  /* priority: orange, blue, grey (canvas version 3); chip background, its text, and a solid dot */
+  --p0: #fde3d0;
+  --p1: #dce8f7;
+  --p2: #e9eef4;
+  --p0-ink: #8a3207;
+  --p1-ink: #1a4f8a;
+  --p2-ink: #44556a;
+  --p0-dot: #d0570f;
+  --p1-dot: #3b74b8;
+  --p2-dot: #9fb0c3;
+}
+
+/* Dark, twice: following the device (Auto), and chosen with the switch (data-theme). Keep them equal. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0d1520;
+    --surface: #15202e;
+    --surface-2: #1b2a3c;
+    --border: #27364a;
+    --text: #e3ecf5;
+    --muted: #98a8bb;
+    --accent: #7ec2f5;
+    --accent-soft: #172a3e;
+    --accent-text: #0d1520;
+    --focus: #58a6ff;
+    --ok: #5fc9a3;
+    --warn: #e0a24a;
+    --danger: #ff8a80;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.5), 0 4px 10px rgb(0 0 0 / 0.35);
+    --p0: #4a2a17;
+    --p1: #1c3350;
+    --p2: #243244;
+    --p0-ink: #ffc59e;
+    --p1-ink: #b4d3f0;
+    --p2-ink: #c2cfdd;
+    --p0-dot: #f08a4b;
+    --p1-dot: #6aa6e8;
+    --p2-dot: #7d8ea3;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0d1520;
+  --surface: #15202e;
+  --surface-2: #1b2a3c;
+  --border: #27364a;
+  --text: #e3ecf5;
+  --muted: #98a8bb;
+  --accent: #7ec2f5;
+  --accent-soft: #172a3e;
+  --accent-text: #0d1520;
+  --focus: #58a6ff;
+  --ok: #5fc9a3;
+  --warn: #e0a24a;
+  --danger: #ff8a80;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.5), 0 4px 10px rgb(0 0 0 / 0.35);
+  --p0: #4a2a17;
+  --p1: #1c3350;
+  --p2: #243244;
+  --p0-ink: #ffc59e;
+  --p1-ink: #b4d3f0;
+  --p2-ink: #c2cfdd;
+  --p0-dot: #f08a4b;
+  --p1-dot: #6aa6e8;
+  --p2-dot: #7d8ea3;
+  }
+/* native controls (date pickers, scrollbars) follow the chosen theme, not only the device */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }

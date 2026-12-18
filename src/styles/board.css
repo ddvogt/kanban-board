@@ -1,0 +1,381 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 var(--font); }
+[hidden] { display: none !important; }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+button {
+  font: inherit; min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+}
+button.icon { width: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+button.icon svg, .theme-stop svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme { display: inline-flex; flex-direction: row; gap: 2px; margin: 0; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.theme-stop { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 1.6rem; border-radius: 999px; color: var(--muted); cursor: pointer; }
+.theme-stop svg { width: 14px; height: 14px; }
+.theme-stop:has(input:checked) { color: var(--accent); background: var(--accent-soft); }
+.theme-stop:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+a { color: var(--accent); }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 7px 8px; min-width: 0;
+}
+
+.screen { box-sizing: border-box; max-width: 36rem; min-height: 100vh; margin: 0 auto; padding: var(--gap); display: grid; gap: var(--gap); align-content: center; justify-items: center; text-align: center; }
+.screen .actions { justify-content: center; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.note { color: var(--muted); margin: 0; font-size: 0.85rem; }
+
+/* layout: header, then sidebar | board | panel */
+#screen-board { display: flex; flex-direction: column; height: 100vh; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+/* the vault name, the button to open another vault and the version (feature 005) sit together on the left */
+.version { color: var(--muted); font-size: 0.8rem; white-space: nowrap; margin-right: auto; }
+/* undo, new ticket and redo sit at the exact centre of the header, whatever is left and right of them */
+.bar { position: relative; }
+.bar-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; }
+/* below this width the centred group would run into the search box: keep it in the flow instead */
+@media (max-width: 1240px) { .bar-center { position: static; transform: none; margin-right: auto; } }
+button.icon:disabled { opacity: 0.4; cursor: default; }
+/* clip, not hidden: a hidden box can still be scrolled, and focusing the sliding panel scrolled it 400px */
+.workspace { flex: 1; display: flex; min-height: 0; position: relative; overflow: clip; }
+.main { flex: 1; min-width: 0; overflow: auto; }
+
+/* sidebar (FR-033, FR-034) */
+.sidebar { flex: 0 0 200px; display: flex; flex-direction: column; gap: 12px; padding: 12px 10px; background: var(--surface-2); border-right: 1px solid var(--border); overflow-y: auto; }
+.sidebar.folded { flex-basis: 40px; padding: 12px 4px; }
+.sidebar.folded .sidebar-body { display: none; }
+.fold-sidebar { align-self: flex-end; min-height: 32px; padding: 0 10px; font-size: 1.1rem; line-height: 1; }
+.sidebar.folded .fold-sidebar { align-self: center; }
+.sidebar-body { display: flex; flex-direction: column; gap: 14px; }
+.bar .search { display: flex; align-items: center; gap: 8px; height: 36px; width: 240px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--muted); }
+.bar .search svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bar .search input { flex: 1; border: 0; padding: 0; background: transparent; outline: none; }
+.bar .search:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+legend { padding: 0 0 4px; color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+fieldset label { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: var(--radius-sm); }
+fieldset .count { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+
+/* board: the look of canvas version 3. Full columns are open, with large cards; a column folded once is
+   a white rail of one-line rows ("Up next"), the last one dashed with checks; folded twice, a strip. */
+.board { display: flex; gap: 24px; padding: 20px 24px; min-width: min-content; }
+.column { flex: 1 1 380px; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.column > h2 { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; }
+.column > h2 .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.column > h2 .count { font-size: 0.75rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 1px 8px; }
+.column > h2 .hint { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.column > h2 button.hint { min-height: 0; padding: 2px 6px; border: 0; background: transparent; border-radius: var(--radius-sm); }
+.column > h2 button.hint:hover { color: var(--danger); background: var(--surface-2); }
+/* "N overdue" clicked: the column's overdue cards blink red twice (FR-045); reduced motion: a steady ring */
+.card.flash { box-shadow: 0 0 0 2px var(--danger); }
+.column > h2 .fold-col:first-of-type { margin-left: auto; }
+/* Column headings stay on top while the board scrolls down (FR-046), the current priority label
+   right under them until the next section pushes it out. Every unfolded column is as tall as the
+   longest, so a short column keeps its heading too; a folded column is a short rail and stays whole. */
+/* --col-head: the heading's height, where the stuck priority label starts; about 10px between them */
+.column { --col-head: 2.5rem; }
+.column > h2 { position: sticky; top: 0; z-index: 3; height: var(--col-head); box-sizing: border-box; margin: -8px 0 -6px; padding: 8px 0 0; background: var(--bg); }
+.column.l0 .section-head { position: sticky; top: var(--col-head); z-index: 2; padding: 4px 2px; background: var(--bg); }
+.column.l1, .column.l2 { align-self: flex-start; position: sticky; top: 8px; z-index: 3; }
+.column.l1 > h2, .column.l2 > h2 { position: static; background: none; }
+.fold-col { flex: none; min-height: 28px; width: 28px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.fold-col:hover { color: var(--accent); background: var(--surface-2); }
+/* Backlog sort by due date (FR-044): grey ⇅ for the board order, blue ↑ / ↓ while sorted */
+.sort-col { flex: none; min-height: 28px; width: 28px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.sort-col:hover { color: var(--accent); background: var(--surface-2); }
+.sort-col.on { color: var(--accent); background: var(--accent-soft); }
+.sort-col svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fold-col svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.column.drop-zone { outline: 2px solid var(--drop-line); outline-offset: 4px; border-radius: var(--radius); }
+
+/* priority sections: no boxes, a slim label with the priority's dot, still a drop target when empty */
+.section { display: flex; flex-direction: column; gap: 6px; border-radius: var(--radius-sm); }
+.section-head { display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.section-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.section-head .count { font-weight: 500; }
+.section.drop-target { background: var(--drop-zone); box-shadow: 0 0 0 4px var(--drop-zone); }
+.cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-height: 12px; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+.p0 { --dot: var(--p0-dot); --chip: var(--p0); --ink: var(--p0-ink); }
+.p1 { --dot: var(--p1-dot); --chip: var(--p1); --ink: var(--p1-ink); }
+.p2 { --dot: var(--p2-dot); --chip: var(--p2); --ink: var(--p2-ink); }
+
+/* full cards (FR-031) */
+.card {
+  container-type: inline-size; display: flex; gap: 10px; padding: 8px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: grab;
+}
+.card svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card .card-main { flex: 1; min-width: 0; }
+/* A full card is plain flow: the due date and, under it, the requester float at the top right, and
+   the tags, title and description wrap around them and use the full width below (FR-031). The
+   6px gap is a right margin, which the tag packing (src/pack.ts) counts as part of each item. */
+.column.l0 .card { display: flow-root; } /* holds its floats */
+.card .top { font-size: 0.75rem; line-height: 20px; color: var(--muted); }
+.card .top > :not(.meta, .tags, .sr-only), .card .tags > .tag { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 6px 4px 0; }
+.card .meta { float: right; clear: right; margin: 0 0 2px 8px; }
+.card .top ~ :is(.title, .desc) { margin-top: 3px; }
+.chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; background: var(--chip); color: var(--ink); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; }
+.card .num { color: var(--muted); font-weight: 500; }
+.due { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.due.overdue { color: var(--danger); font-weight: 700; }
+.card .title { margin: 0; font-size: 0.95rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.card .desc { min-height: 0; max-height: 2.9em; overflow: hidden; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+.card .desc > *, .card .desc > :first-child { margin: 0; font-size: inherit; }
+.card .desc :is(ul, ol, blockquote) { padding-left: 1.2em; margin: 0; border: 0; }
+.requester { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 600; }
+.card .todo { display: inline-flex; align-items: center; gap: 4px; }
+.card .todo.all { color: var(--ok); }
+.card .tags { display: contents; } /* tags flow in the top row and wrap only when the line is full */
+.card .tag { padding: 0 6px; border-radius: 10px; background: var(--surface-2); color: var(--muted); }
+/* three over two, one text line each: the move arrows with the Done check between them above Clone and Delete;
+   the arrows are always there, disabled where there is no column; a missing check leaves its place empty */
+.card .tools { display: grid; grid-template: 1lh 1lh / 19px 19px 19px; float: right; clear: right; margin: 0 -2px 0 6px; }
+.card .prev { grid-area: 1 / 1; }
+.card .done { grid-area: 1 / 2; }
+.card .next { grid-area: 1 / 3; }
+.card .clone { grid-area: 2 / 1; }
+.card .delete { grid-area: 2 / 3; }
+/* hover glow: a soft accent ring; instant with reduced motion, faded in the motion block below */
+.card:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md); }
+/* opacity, not visibility, so they stay in the tab order */
+.card:not(:hover):not(:focus-within) .tools { opacity: 0; }
+/* Move, Clone and Delete: bare grey icons on a card, bordered icon buttons in the ticket panel; blue or red on hover in both */
+.card .tools button { min-height: 0; width: 19px; height: 100%; padding: 0; border: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+button.icon:not(.primary):hover, .theme-stop:hover, .fold-sidebar:hover, button.clone:hover, .card :is(.prev, .next):hover { color: var(--accent); }
+/* .icon too: the panel's Delete must beat the blue hover of every icon button */
+button.delete:hover, button.icon.delete:hover, #panel-cancel:hover { color: var(--danger); }
+.card .done:hover { color: var(--ok); }
+/* in the ticket panel, Cancel turns red and Save green on hover */
+#ticket-form .act-main .primary:hover { background: var(--ok); border-color: var(--ok); }
+.card .clone svg, .card .delete svg { width: 14px; height: 14px; }
+.card :is(.prev, .next, .done) svg { width: 15px; height: 15px; stroke-width: 3; }
+.card .tools button:disabled { opacity: 0.3; cursor: default; color: var(--muted); }
+
+/* folded once: a white rail of one-line rows */
+.column.l1 { flex: 0 1 260px; min-width: 200px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.column.l1.last { background: transparent; border-style: dashed; }
+.column.l1 > h2 { font-size: 0.95rem; }
+.column.l1 .cards { gap: 0; }
+.column.l1 .card { flex-direction: row; align-items: center; gap: 8px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: transparent; font-size: 0.82rem; }
+.column.l1 .card:hover { background: var(--surface-2); border-color: var(--border); box-shadow: 0 0 0 3px var(--accent-soft); }
+.column.l1 .card .title { flex: 1; min-width: 0; font-size: inherit; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.column.l1 .card .due { font-size: 0.7rem; }
+.column.l1.last .card { color: var(--muted); border-bottom: 0; padding: 4px; }
+.column.l1.last .card > svg { color: var(--ok); }
+
+/* folded twice: a strip with the name upright and only the numbers, in their sections */
+.column.l2 { flex: 0 0 56px; min-width: 56px; align-items: center; padding: 10px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.column.l2 > h2 { flex-direction: column; gap: 6px; height: auto; margin: 0 0 8px; padding: 0; font-size: 0.9rem; } /* vertical text: as tall as it needs */
+.column.l2 .fold-col { order: -1; margin: 0; }
+.column.l2 > h2 :is(.name, .count) { flex: none; overflow: visible; writing-mode: vertical-rl; white-space: nowrap; margin: 0; }
+.column.l2 > h2 .count { padding: 8px 1px; }
+.column.l2 .section { align-self: stretch; align-items: center; gap: 2px; padding: 4px 0; }
+.column.l2 .section-head { padding: 0; font-size: 0; }
+.column.l2 .section-head :not(.dot) { display: none; }
+.column.l2 .section-head::after { display: none; }
+.column.l2 .cards { gap: 2px; align-items: center; }
+.column.l2 .card { container-type: normal; /* size containment would make a shrink-to-fit card 0 wide */ display: block; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; box-shadow: none; font-size: 0.75rem; font-weight: 600; color: var(--ink); }
+.column.l2 .card:hover { box-shadow: 0 0 0 3px var(--accent-soft); }
+.column.l2 .card.late { color: var(--danger); }
+
+.slot.moving .card { outline: 2px dashed var(--drop-line); }
+.dragging { opacity: 0.5; }
+/* negative margin: the line takes no space, so cards do not shift under the pointer while dragging */
+.drop-line { height: 4px; margin: -5px 0; border-radius: 2px; background: var(--drop-line); list-style: none; }
+
+.banner { display: flex; align-items: center; gap: 12px; padding: 10px var(--gap); background: var(--p1); color: var(--p1-ink); border-bottom: 1px solid var(--border); }
+.banner p { margin: 0; flex: 1; }
+#delete-text { white-space: pre-line; }
+#problems { padding: 0 var(--gap) var(--gap); }
+#problems h2 { font-size: 0.95rem; margin: 8px 0 4px; }
+#problems ul { margin: 0; color: var(--muted); }
+
+/* side panel (FR-032) */
+/* One panel, two modes: unpinned it floats over the board while a ticket is open; pinned it stays
+   docked, where an empty spacer of the panel's width pushes the board aside, empty with no ticket
+   open. Unpinned and closed = invisible, so it is out of the tab order and the accessibility tree. */
+.panel-space { flex: none; width: 0; }
+.panel-space.open { width: var(--panel-w, 560px); }
+/* docked: the board shares the width with the panel, so columns shrink instead of scrolling sideways */
+.workspace:has(.panel-space.open) .board { gap: 16px; }
+.workspace:has(.panel-space.open) .column { min-width: 0; }
+.panel {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 10; width: min(var(--panel-w, 560px), 100%);
+  display: flex; flex-direction: column; overflow: hidden; padding: 12px 20px;
+  background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  transform-origin: right center; visibility: hidden; opacity: 0; transform: translateX(24px) scale(0.97);
+}
+.panel.open, .panel.docked { visibility: visible; opacity: 1; transform: none; }
+.panel.docked { box-shadow: none; }
+/* pinned with no ticket open: only the heading, the pin and a hint */
+.panel:not(.open) #ticket-form > :is(#panel-file, #quick, #panel-message), .panel.open #panel-empty { display: none; }
+.panel:not(.open) #ticket-form > :not(.panel-head, #panel-empty) { opacity: 0.4; filter: grayscale(1); }
+.panel:not(.open) #panel-title { color: var(--muted); }
+.panel:not(.open) #ticket-form .actions { background: none; } /* greyed, its own background shows as a band */
+/* no ticket: the fields hold no visible text, so a ticket's text fades in when it opens */
+.panel:not(.open) #ticket-form :is(input, select, textarea) { color: transparent; }
+.panel-resize { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; touch-action: none; z-index: 1; }
+.panel-resize:hover, .panel-resize.dragging, .panel-resize:focus-visible { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+.pin svg { transform: rotate(35deg); }
+/* button.icon: red must beat the blue hover, the mouse is still on the pin after the click */
+button.icon.pin[aria-pressed='true'] { color: var(--danger); background: var(--accent-soft); border-color: var(--accent); }
+.pin[aria-pressed='true'] svg { transform: none; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.head-tools { display: flex; align-items: center; gap: 4px; } /* Clone and Delete next to the pin */
+#ticket-form { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+#ticket-form label { display: grid; gap: 4px; margin-top: 6px; }
+#ticket-form textarea { min-height: 10rem; resize: vertical; }
+#ticket-form .desc-field { flex: 1; min-height: 12rem; /* never squeezed under the fields below it */ display: grid; grid-template-rows: auto 1fr; gap: 4px; margin-top: 6px; }
+#ticket-form .desc-head { display: flex; justify-content: space-between; align-items: center; }
+#ticket-form .desc-head label { margin: 0; }
+#ticket-form .desc-head button { min-height: 0; padding: 2px 10px; font-size: 0.8rem; }
+#ticket-form .desc-field > .drop-zone { outline: 3px dashed var(--drop-line); outline-offset: -3px; background: var(--accent-soft); } /* files dragged over it */
+#ticket-form .desc-field [hidden] { display: none; }
+/* both share one place, so nothing moves under the pointer; the box stays focusable: focus starts editing */
+#ticket-form .desc-field > :is(.markdown, textarea) { grid-area: 2 / 1; }
+#ticket-form .markdown:not([hidden]) + textarea { opacity: 0; pointer-events: none; transition: none; }
+#ticket-form .markdown { cursor: text; }
+.markdown { min-height: 3rem; overflow: auto; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 8px; }
+.markdown h3, .markdown h4, .markdown h5, .markdown h6 { margin: 12px 0 4px; font-size: 1rem; }
+.markdown h3 { font-size: 1.1rem; }
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown blockquote { margin: 0 0 8px; }
+.markdown ul, .markdown ol { padding-left: 1.4em; }
+.markdown li.task { list-style: none; margin-left: -1.2em; }
+.markdown code { font-family: ui-monospace, monospace; font-size: 0.85em; padding: 1px 4px; border-radius: 4px; background: var(--surface-2); }
+.markdown pre { padding: 8px; border-radius: var(--radius-sm); background: var(--surface-2); overflow-x: auto; }
+.markdown pre code { padding: 0; background: none; }
+.markdown blockquote { padding-left: 10px; border-left: 3px solid var(--border); color: var(--muted); }
+.markdown img { display: block; max-width: 100%; height: auto; margin: 4px 0; border-radius: var(--radius-sm); }
+.markdown .doc { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; overflow-wrap: anywhere; white-space: normal; cursor: pointer; }
+.markdown hr { border: 0; border-top: 1px solid var(--border); }
+#ticket-form .title-input { font-size: 1.1rem; font-weight: 650; }
+#ticket-form .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+#ticket-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* one row: Open in Obsidian left, Cancel and Save right; the description reaches down to it */
+#ticket-form .actions { position: sticky; bottom: 0; padding-top: 8px; background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: space-between; }
+#ticket-form .actions #open-in-obsidian { margin: 0; }
+#ticket-form .actions [hidden] { display: none; }
+#panel-message:empty { display: none; }
+#ticket-form .actions span { display: flex; gap: 8px; }
+#ticket-form .actions .act-main { margin-left: auto; }
+#open-in-obsidian { margin-right: auto; }
+input[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.85rem; }
+#tag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+#tag-list .tag { min-height: 0; padding: 1px 8px; border: none; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 0.75rem; cursor: pointer; }
+.field-warning { color: var(--warn); font-size: 0.85rem; margin: 0; }
+
+.messages { position: fixed; left: 50%; bottom: var(--gap); translate: -50% 0; display: grid; gap: 8px; width: max-content; max-width: min(28rem, calc(100vw - 2 * var(--gap))); }
+.message { position: relative; overflow: hidden; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--surface); border: 1px solid var(--danger); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); }
+.message.info { border-color: var(--border); }
+/* time left before it goes (FR-043); 6s matches MESSAGE_MS in main.ts */
+.message::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--danger); transform-origin: left; }
+.message.info::after { background: var(--accent); }
+.dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); padding: var(--gap); max-width: 26rem; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+.dialog h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
+button.danger { background: var(--danger); border-color: var(--danger); color: var(--accent-text); }
+.message button { min-height: 32px; padding: 0 8px; }
+
+/* panel quick moves and the "⋯" menu (feature 002); the menu and the dots only show on a phone */
+.quick { display: grid; gap: 6px; margin-top: 6px; }
+.quick, .quick[hidden] { display: none; } /* phone only, see below */
+.quick > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick button { flex: 1; min-height: 32px; padding: 0 8px; font-size: 0.85rem; }
+.quick button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.more, .dots { display: none; }
+.more summary { list-style: none; cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.more-body { position: absolute; right: 12px; top: 100%; z-index: 20; display: flex; flex-wrap: wrap; max-width: calc(100vw - 24px); gap: 8px; align-items: center; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); }
+
+/* Phone (feature 002, contracts/phone-ui.md): header in two rows, columns as a snapping carousel with
+   dots, the ticket panel full screen, every control at least 44 × 44. */
+@media (max-width: 700px) {
+  .quick:not([hidden]) { display: grid; }
+  .bar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .bar h1 { flex: 1 1 calc(100% - 168px); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-center { gap: 8px; margin: 0; }
+  .bar .search { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
+  .bar .search input { width: 0; min-width: 0; } /* or its built-in width pushes Help onto a third row */
+  button, .more summary, .theme-stop, .fold-sidebar, .sort-col { min-height: 44px; min-width: 44px; }
+  .column > h2 button.hint { min-height: 44px; }
+  button.icon, .more summary { width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .more { display: block; }
+  /* filters above the board, so the carousel has the full width */
+  .workspace { flex-direction: column; }
+  .sidebar, .sidebar.folded { flex: none; max-height: 40vh; padding: 4px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar.folded { display: none; }
+  .bar .fold-sidebar { width: 44px; padding: 0; rotate: 90deg; } /* the filters open downwards here */
+  .main { overflow-x: hidden; }
+  .board { position: relative; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 12px 7.5%; scrollbar-width: none; }
+  .column, .column.l1, .column.l2 { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; } /* 100% between the 7.5% paddings = 85% of the screen */
+  .fold-col, .card .tools { display: none; }
+  .dots { display: flex; justify-content: center; gap: 0; }
+  .dots button { min-width: 44px; border: 0; background: none; padding: 0; }
+  .dots button::before { content: ''; display: block; width: 10px; height: 10px; margin: auto; border-radius: 50%; background: var(--border); }
+  .dots button[aria-current='true']::before { background: var(--accent); }
+  .panel, .panel.docked { position: fixed; inset: 0; width: auto; border-left: 0; padding: 12px 16px; overflow-y: auto; }
+  .panel.docked:not(.open) { visibility: hidden; transform: translateY(100%); } /* no pin on a phone: the sheet only shows a ticket */
+  .panel:not(.open) { transform: translateY(24px); }
+  .panel-space.open { width: 0; }
+  #panel-pin, .panel-resize { display: none; }
+  #ticket-form { flex: none; }
+  #ticket-form .desc-field { min-height: 8rem; }
+  .markdown .doc { min-height: 44px; }
+}
+
+/* top: 0, or it sits below the page bottom and the whole page scrolls */
+.sr-only { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* a screen fades in; the one it replaces fades out first (show() in main.ts) */
+  :is(.screen, #screen-board):not([hidden]) { animation: screen-in 0.3s var(--ease); }
+  @keyframes screen-in { from { opacity: 0; } }
+  @keyframes overdue-pulse { 50% { text-shadow: 0 0 8px var(--danger); } }
+  .due.overdue { animation: overdue-pulse 1.4s ease-in-out infinite; }
+  @keyframes late-blink { 50% { box-shadow: 0 0 0 2px var(--danger), 0 0 14px var(--danger); } }
+  .card.flash { box-shadow: none; animation: late-blink 1.4s ease-in-out 2; } /* the overdue date's pulse, twice */
+  /* floating fades and scales in, docked slides in while the board narrows; visibility waits for the way out */
+  .panel { transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), box-shadow var(--dur) var(--ease), visibility 0s linear var(--dur); }
+  .panel.open, .panel.docked { transition-delay: 0s; }
+  .panel-space { transition: width var(--dur) var(--ease); }
+  body:has(.panel-resize.dragging) .panel-space { transition: none; }
+  .pin svg { transition: transform var(--dur-fast) var(--ease); }
+  /* a ticket opening in the greyed-out panel: its text and the fields fade in */
+  #ticket-form > *, #panel-title, #ticket-form :is(input, select, textarea) { transition: opacity var(--dur) var(--ease), filter var(--dur) var(--ease), color var(--dur) var(--ease); }
+  /* messages rise from the bottom and sink back; the bar shrinks and stops while held (draft B) */
+  .message { animation: message-in 0.3s var(--ease) both; }
+  .message.out { animation: message-out 0.26s ease-in both; }
+  .message::after { animation: message-life 6s linear both; }
+  .message:is(:hover, :focus-within)::after { animation-play-state: paused; }
+  @keyframes message-in { from { transform: translateY(120%); opacity: 0; } }
+  @keyframes message-out { to { transform: translateY(120%); opacity: 0; } }
+  @keyframes message-life { to { transform: scaleX(0); } }
+  /* hover glow fades in and out slowly (0.9 s, chosen from the drafts); the drag fade stays fast */
+  .card { transition: box-shadow 0.9s var(--ease), border-color 0.9s var(--ease), background-color 0.9s var(--ease), opacity var(--dur-fast) var(--ease); }
+  .card .tools { transition: opacity 0.9s var(--ease); }
+  .sidebar { transition: flex-basis var(--dur) var(--ease); }
+}
+
+/* keyboard shortcut overlay: full screen, near-black in both themes */
+.help { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: clamp(16px, 4vw, 48px); border: 0; background: rgb(0 0 0 / 0.88); color: #e8eef5; overflow: auto; }
+/* the dialog fills the screen, so it carries the dark itself: contrast checkers do not see ::backdrop */
+.help::backdrop { background: transparent; }
+.help-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+.help h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.help-head button { background: transparent; color: inherit; border-color: #4a5a6e; font-size: 1.4rem; }
+.help-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 40px; max-width: 1240px; }
+.help h3 { margin: 0 0 10px; font-size: 1rem; color: #7ec2f5; }
+.help dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
+.help dt { text-align: right; white-space: nowrap; }
+.help dd { margin: 0; }
+.help kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; border: 1px solid #3a4c62; border-bottom-width: 3px; border-radius: 6px; background: #1b2a3c; color: #fff; font: 600 0.85rem/1.5 var(--font); text-align: center; }
+.help-note { margin-top: 28px; color: #98a8bb; font-size: 0.9rem; }
