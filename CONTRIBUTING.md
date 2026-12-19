@@ -11,11 +11,11 @@ Issues and pull requests are welcome on GitHub.
 
 ## References in the code
 
-Comments and test names cite IDs from the maintainer's private planning documents: requirements (`FR-042`),
-success criteria (`SC-004`), features (`feature 004`), design notes (`research R7`), contracts (`contracts/ui.md`),
-tasks (`T020`) and the project's principles (`constitution IV`, `Principle III`). Those documents are not
-published, so the IDs cannot be looked up here; they only tie the code to its plan. The reasoning behind each
-larger decision is public in the [decision records](docs/adr/). New code does not need such IDs.
+Comments and test names cite IDs from the [feature specs](specs/), one folder per feature (`feature 004` is
+`specs/004-*`): requirements (`FR-042`) and success criteria (`SC-004`) in `spec.md`, design notes (`research R7`)
+in `research.md`, contracts (`contracts/ui.md`), and the project's principles (`constitution IV`, `Principle III`)
+in [the constitution](.specify/memory/constitution.md). Task IDs (`T020`) point to task lists that stay private.
+The reasoning behind each larger decision is in the [decision records](docs/adr/). New code does not need such IDs.
 
 ## Commit messages
 

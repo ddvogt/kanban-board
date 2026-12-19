@@ -300,8 +300,12 @@ button.danger { background: var(--danger); border-color: var(--danger); color: v
    dots, the ticket panel full screen, every control at least 44 × 44. */
 @media (max-width: 700px) {
   .quick:not([hidden]) { display: grid; }
-  .bar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-  .bar h1 { flex: 1 1 calc(100% - 168px); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { flex-wrap: wrap; gap: 4px 8px; padding: 8px 12px; }
+  /* a full-width break before the search field: row 1 name to Redo, row 2 search to Help, however wide
+     the name and version are; it makes an empty line, so two 4px row gaps make the usual 8px */
+  .bar::before { content: ''; flex-basis: 100%; order: 1; }
+  .bar .search, .bar .search ~ * { order: 1; }
+  .bar h1 { flex: 1 1 0; min-width: 0; /* shrinks for the version (feature 005), or Undo/+/Redo wrap and push Help onto a third row */ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar-center { gap: 8px; margin: 0; }
   .bar .search { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
   .bar .search input { width: 0; min-width: 0; } /* or its built-in width pushes Help onto a third row */
@@ -317,7 +321,11 @@ button.danger { background: var(--danger); border-color: var(--danger); color: v
   .main { overflow-x: hidden; }
   .board { position: relative; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 12px 7.5%; scrollbar-width: none; }
   .column, .column.l1, .column.l2 { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; } /* 100% between the 7.5% paddings = 85% of the screen */
-  .fold-col, .card .tools { display: none; }
+  .fold-col { display: none; }
+  /* no hover and no drag across the carousel: the card's tools are always there, one row at its foot (FR-011) */
+  .column.l0 .card { position: relative; padding-bottom: 52px; }
+  .card .tools, .card:not(:hover):not(:focus-within) .tools { position: absolute; right: 8px; bottom: 4px; display: flex; gap: 4px; float: none; margin: 0; opacity: 1; }
+  .card .tools button { width: 44px; height: 44px; }
   .dots { display: flex; justify-content: center; gap: 0; }
   .dots button { min-width: 44px; border: 0; background: none; padding: 0; }
   .dots button::before { content: ''; display: block; width: 10px; height: 10px; margin: auto; border-radius: 50%; background: var(--border); }

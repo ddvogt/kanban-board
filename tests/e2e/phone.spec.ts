@@ -68,6 +68,25 @@ test('every button and link on the board is at least 44 × 44', async ({ page, h
   expect(small).toEqual([]);
 });
 
+test('the header is two rows: name to Redo, then search to Help (T063)', async ({ page, h }) => {
+  await h.openBoard();
+  const mid = (id: string) => page.locator(id).evaluate((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }); // middle: the version text is shorter than the buttons
+  expect(await mid('#redo')).toBe(await mid('#undo'));
+  expect(await mid('#version')).toBe(await mid('#undo'));
+  expect(await mid('#help')).toBe(await mid('#search'));
+  expect(await mid('#search')).toBeGreaterThan(await mid('#undo'));
+});
+
+test('a card shows its tools without hover; a tap on an arrow moves it without opening it (FR-011, T062)', async ({ page, h }) => {
+  await h.openBoard();
+  const card = page.locator(`.card[data-file="${THREE}"]`);
+  for (const cls of ['prev', 'done', 'next', 'clone', 'delete'])
+    expect(await card.locator(`.${cls}`).evaluate((e) => getComputedStyle(e.closest('.tools')!).opacity)).toBe('1');
+  await card.locator('.next').tap();
+  await expect.poll(async () => (await h.readVault())[`${T}/${THREE}`]).toContain('state: review');
+  await expect(page.locator('#panel')).toBeHidden();
+});
+
 test('a tapped card opens full screen; its Column and Priority buttons move it with one tap, with Undo', async ({ page, h }) => {
   await h.openBoard();
   await page.locator(`.card[data-file="${THREE}"] .title`).tap();

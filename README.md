@@ -134,6 +134,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [Using the board inside Obsidian](docs/obsidian-integration.md)
 - [Versions and releases](docs/releasing.md)
 - [Decision records](docs/adr/): why the board works the way it does
+- [Feature specs](specs/): what each feature had to do, and how it was planned
 
 ## License
 
