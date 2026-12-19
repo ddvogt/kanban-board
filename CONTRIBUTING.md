@@ -9,6 +9,14 @@ Issues and pull requests are welcome on GitHub.
 - A change in behavior comes with a test that shows it.
 - The standalone page makes no network request, and nothing may be added that does.
 
+## References in the code
+
+Comments and test names cite IDs from the maintainer's private planning documents: requirements (`FR-042`),
+success criteria (`SC-004`), features (`feature 004`), design notes (`research R7`), contracts (`contracts/ui.md`),
+tasks (`T020`) and the project's principles (`constitution IV`, `Principle III`). Those documents are not
+published, so the IDs cannot be looked up here; they only tie the code to its plan. The reasoning behind each
+larger decision is public in the [decision records](docs/adr/). New code does not need such IDs.
+
 ## Commit messages
 
 Versions are made from commit messages, so every commit follows

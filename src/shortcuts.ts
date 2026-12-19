@@ -1,4 +1,4 @@
-// Keyboard shortcuts for the board and the help overlay that lists them (specs/.../shortcuts-concept.md).
+// Keyboard shortcuts for the board and the help overlay that lists them.
 // No file access here: every action goes through the callbacks main.ts passes in.
 
 export interface ShortcutActions {

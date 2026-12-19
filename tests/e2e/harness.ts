@@ -120,13 +120,13 @@ async function readOpfs() {
     }
   };
   const vault = await (await navigator.storage.getDirectory()).getDirectoryHandle('vault');
-  // a save's temp file can vanish between listing and reading it: read the whole vault again
+  // a save's temp file can vanish, or a file be mid-write, between listing and reading it: read the whole vault again
   for (let i = 0; ; i++) {
     try {
       await walk(vault, '');
       return out;
     } catch (e) {
-      if ((e as DOMException).name !== 'NotFoundError' || i === 9) throw e;
+      if (!['NotFoundError', 'NotReadableError'].includes((e as DOMException).name) || i === 9) throw e;
       for (const k in out) delete out[k];
       await new Promise((r) => setTimeout(r, 20));
     }

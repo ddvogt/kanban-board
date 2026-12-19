@@ -839,3 +839,4 @@ $('refresh').onclick = () => void refresh();
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void refresh());
 window.addEventListener('focus', () => void refresh());
 void start();
+

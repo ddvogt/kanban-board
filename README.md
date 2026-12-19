@@ -11,6 +11,24 @@ two ways:
 
 The board shows its version next to the vault's name.
 
+Why it exists: to organize day-to-day work without leaving Obsidian's links, tags and search behind, and to
+give agents a clean interface to the same work: plain files. See [the introduction](docs/introduction.md).
+
+![The board: Backlog, Doing, Review and Done, each split into P0, P1 and P2, with filters on the left](docs/images/board.png)
+
+Each card shows its priority, number, tags, requester, due date and checklist progress. Drag a card to move it,
+or use its arrows; filter by priority, requester or tag on the left; search with `/`.
+
+![A ticket open in the side panel: title, column, priority, requester, dates, tags and a Markdown description](docs/images/ticket.png)
+
+Click a card to edit it in the side panel. The description is Markdown, with checklists, images and documents.
+
+| Dark theme | On the phone |
+|---|---|
+| <img src="docs/images/board-dark.png" alt="The board in the dark theme" width="480"> | <img src="docs/images/phone.png" alt="The board on a phone: one column at a time" width="180"> |
+
+The pictures use made-up tickets; `npm run screenshots` makes them again.
+
 ## Requirements
 
 - Standalone: desktop **Chrome or Edge** (the only browsers that let a page write a local folder).
@@ -111,6 +129,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Docs
 
+- [Introduction: why this board exists](docs/introduction.md)
 - [Ticket and settings format](docs/ticket-format.md)
 - [Using the board inside Obsidian](docs/obsidian-integration.md)
 - [Versions and releases](docs/releasing.md)

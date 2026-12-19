@@ -13,6 +13,7 @@
     "test:e2e": "npm run build && playwright test",
     "check:deployment": "node scripts/check-deployment.ts",
     "check:commits": "node scripts/check-commits.ts",
+    "screenshots": "VERSION=$(node scripts/release/next-version.ts --current) npm run build && SCREENSHOTS=1 playwright test readme --project=desktop --project=phone",
     "verify": "npm run typecheck && npm test && npm run test:e2e && npm run check:commits"
   },
   "dependencies": {
